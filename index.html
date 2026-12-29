@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ja" class="live gated">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- blob: は、ログインの後に窓口が返す画面の台本を動かすため（ここには画面の中身を置かない） -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: https://accounts.google.com/gsi/client; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-src https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>社内ステータス（開発中）</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="mitsubachi.css?v=0.1.1">
+<link rel="stylesheet" href="styles.css?v=0.1.1">
+<script src="config.js?v=0.1.1" defer></script>
+<script src="login.js?v=0.1.1" defer></script>
+<script src="app.js?v=0.1.1" defer></script>
+<script src="mitsubachi.js?v=0.1.1" defer></script>
+</head>
+<body>
+<header class="bar1"><button type="button" class="menu" data-act="menu" aria-label="画面の一覧を開く" hidden>≡ 画面</button><button type="button" data-act="back" id="back" disabled hidden>← ひとつ前に戻る</button><button type="button" data-act="top" id="toTop" hidden>↑ TOP</button><span class="nm">社内ステータス</span><span class="sp"></span><span id="hx"></span><button type="button" data-act="guide" id="gd" aria-label="利用ガイド" hidden>？<span> 利用ガイド</span></button></header>
+<div class="dev" role="note"><b>開発中</b><span class="lgt">店の名前と数字は作り物です。押した物は、どこにも届きません（読み直すと消えます）</span><span class="sht">数字は作り物・押しても届きません</span><span class="sp"></span><label class="asl" id="asBox" hidden>見え方を試す<select id="asSel" aria-label="見え方を試す"></select></label><span id="asInfo"></span><span class="who" id="who"></span><button type="button" id="logout" hidden>ログアウト</button></div>
+<div class="note" id="note" role="status" hidden><span id="noteT"></span><button type="button" id="noteX">閉じる</button></div>
+<div class="shell"><nav class="side" aria-label="画面の一覧"></nav><main></main></div>
+<div class="tour" id="tour" role="dialog" aria-label="一日の流れ" hidden></div>
+<div class="gate" id="gate"></div>
+</body>
+</html>
