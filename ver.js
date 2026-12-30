@@ -1,1 +1,1 @@
-window.__statusVer&&window.__statusVer("status-web-0.1.1");
+window.__statusVer&&window.__statusVer("status-web-0.3.0");

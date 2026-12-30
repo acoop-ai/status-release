@@ -1,35 +1,37 @@
-/* 社内ステータスの枠（公開される分）: 上の帯・「開発中」の帯・ログイン・待ち。画面の中身の飾りは、ログインの後に窓口が返す */
-:root{--bar:56px;--mb-place-min:min(60vh,520px);}
-html.live{--top1:96px;}
+/* 未来のポータル（テスト）の枠（公開される分）: 上の帯・ログイン・待ち。画面の中身の飾りは、ログインの後に窓口が返す。
+   色と形は、いまの業務ポータルに合わせる（白い帯・緑の線・緑の釦） */
+:root{--mb-place-min:min(60vh,520px);}
+html.live{--top1:59px;--ac:#00692f;--ac-d:#004d22;--ac-50:#eaf6ee;--ac-100:#cfeadb;--ac-200:#9fd3b5;--sidew:0px;}
 *{box-sizing:border-box;}
-body{margin:0;font-family:"Segoe UI","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-size:16px;line-height:1.55;color:#0f172a;background:#f2f5f9;}
+html.live body{margin:0;font-family:"BIZ UDPGothic","Yu Gothic UI","Meiryo",sans-serif;font-size:16px;line-height:1.55;color:#0f172a;background:#f2f5f9;}
 [hidden]{display:none!important;}
 button,select{font:inherit;color:inherit;}
-.bar1{position:sticky;top:0;z-index:60;height:var(--bar);display:flex;align-items:center;gap:9px;padding:0 16px;background:#0b3d75;color:#fff;}
-.bar1 .nm{font-size:19px;font-weight:700;white-space:nowrap;margin-left:8px;}
-.bar1 .sp,.dev .sp{flex:1;}
-.bar1 button{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.08);color:#fff;border-radius:9px;min-height:38px;padding:0 13px;font-size:15px;cursor:pointer;white-space:nowrap;}
-.bar1 button:disabled{opacity:.45;cursor:default;}
-/* 開発中の帯（送っても消えない） */
-.dev{position:sticky;top:var(--bar);z-index:59;height:40px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#fde68a;color:#451a03;border-bottom:1px solid #d97706;font-size:15px;white-space:nowrap;}
-.dev b{background:#451a03;color:#fde68a;border-radius:6px;padding:1px 10px;}
-.dev .lgt{overflow:hidden;text-overflow:ellipsis;} .dev .sht{display:none;}
-.dev .who{font-size:14px;overflow:hidden;text-overflow:ellipsis;max-width:320px;}
-.dev button,.dev select,.note button{border:1px solid #92400e;background:#fff;color:#451a03;border-radius:8px;min-height:30px;padding:0 11px;font-size:14px;cursor:pointer;white-space:nowrap;}
-.asl{display:inline-flex;align-items:center;gap:6px;font-size:14px;} #asInfo{font-size:14px;}
-.note{display:flex;align-items:center;gap:12px;padding:8px 16px;background:#fff;border-bottom:1px solid #dfe6ee;border-left:6px solid #d97706;font-size:16px;}
-.note button{min-height:36px;border-color:#94a3b8;color:#334155;}
-/* ログインの前: 中身が来るまで、左の一覧は出さない */
-.gated .shell,.gated .tour{display:none;}
-.gate{padding:24px 16px;min-height:calc(100vh - 97px);}
+.live .bar1{position:sticky;top:0;z-index:60;height:59px;display:flex;align-items:center;gap:8px;padding:0 48px;background:#fff;color:#0f172a;border-bottom:3px solid #00873c;}
+.live .bar1 .nm{display:block;font-size:19px;font-weight:700;white-space:nowrap;margin:0 10px 0 6px;} .nm small{margin-left:8px;font-size:13px;font-weight:700;color:#7c2d12;background:#ffedd5;border:1px solid #fdba74;border-radius:6px;padding:2px 8px;vertical-align:2px;}
+.bar1 .sp{flex:1;}
+.live .bar1 button,.live .bar1 select{border:1.5px solid #8894a6;background:#fff;color:#0f172a;border-radius:9px;min-height:38px;padding:0 12px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.live .bar1 button:hover:not(:disabled){background:#eaf6ee;} .live .bar1 button:disabled{opacity:1;color:#64748b;border-color:#cbd5e1;background:#f1f5f9;cursor:default;}
+.live .bar1 #gd{border-color:#00692f;color:#00692f;} .live .bar1 #logout,.live .bar1 select{font-weight:400;font-size:14px;}
+.seg{display:inline-flex;border:1.5px solid #00692f;border-radius:10px;overflow:hidden;} .seg:empty{display:none;}
+.live .bar1 .seg button{border:0;border-radius:0;min-height:37px;padding:0 16px;color:#00692f;} .live .bar1 .seg button+button{border-left:1.5px solid #00692f;} .live .bar1 .seg button.on{background:#00692f;color:#fff;}
+.live .bar1 .seg button:focus-visible{outline-offset:-4px;}
+.asl{display:inline-flex;align-items:center;gap:6px;font-size:14px;}
+html.live .shell{display:block;max-width:none;} html.live main{padding:12px 48px 20px;}
+.foot{display:flex;flex-wrap:wrap;gap:2px 20px;padding:0 48px 20px;font-size:14px;color:#475569;} #bandT{font-weight:700;color:#7c2d12;}
+.note{display:flex;align-items:center;gap:12px;padding:8px 48px;background:#fff;border-bottom:1px solid #dfe6ee;border-left:6px solid #d97706;font-size:16px;}
+.note button{border:1px solid #94a3b8;background:#fff;color:#334155;border-radius:8px;min-height:36px;padding:0 11px;font-size:14px;cursor:pointer;white-space:nowrap;}
+/* ログインの前: 中身が来るまで、画面の置き場は出さない */
+.gated .shell{display:none;}
+.gate{padding:24px 16px;min-height:calc(100vh - 110px);}
 .lcard{max-width:520px;margin:8vh auto 0;background:#fff;border:1px solid #dfe6ee;border-radius:14px;box-shadow:0 4px 14px rgba(11,61,117,.12);padding:28px 30px;}
 .lcard h1{font-size:22px;margin:0 0 6px;} .lcard p{margin:0 0 16px;}
-.lcard .go{border:0;border-radius:9px;background:#005bac;color:#fff;font-weight:700;font-size:16px;min-height:46px;padding:0 24px;cursor:pointer;} .lcard .go:hover{background:#0b3d75;}
+.lcard .go{border:0;border-radius:9px;background:#00692f;color:#fff;font-weight:700;font-size:16px;min-height:46px;padding:0 24px;cursor:pointer;} .lcard .go:hover{background:#004d22;}
 .lcard .err{color:#c62828;font-weight:700;margin:14px 0 0;min-height:1.5em;} .lcard .dev2{display:flex;flex-wrap:wrap;gap:8px;}
 .lcard .adv{background:#fff7ed;border:1px solid #fdba74;border-radius:9px;padding:12px 14px;}
 .cred{text-align:right;font-size:12px;color:#64748b;margin:20px 0 0!important;}
 button:focus-visible,select:focus-visible{outline:3px solid #f59e0b;outline-offset:2px;}
-@media (max-width:1180px){.dev .lgt{display:none;}.dev .sht{display:inline;}}
-@media (max-width:900px){.bar1{gap:5px;padding:0 8px;}.bar1 button{padding:0 8px;font-size:13.5px;}.dev{gap:8px;padding:0 8px;font-size:14px;}.dev .who,#asInfo{display:none;}.asl{font-size:0;gap:0;}#gd span{display:none;}}
-@media (max-width:560px){.bar1 .nm{display:none;}.dev .sht{font-size:13px;line-height:1.3;white-space:normal;}.dev b{padding:1px 6px;}.dev button,.dev select{padding:0 6px;font-size:13px;}.dev select{width:74px;}.dev .sp{display:none;}.dev .sht{flex:1;}}
-@media print{.dev button,.dev label,.note{display:none!important;}}
+@media (max-width:1500px){.live .bar1{padding:0 24px;}html.live main{padding:10px 24px 20px;}.foot{padding:0 24px 18px;}.note{padding:8px 24px;}}
+@media (max-width:1180px){.asl>span,#gd span{display:none;}}
+@media (max-width:900px){html.live{--top1:103px;}.live .bar1{height:103px;flex-wrap:wrap;align-content:center;gap:6px;padding:0 10px;}.live .bar1 .nm{order:-4;flex:1;margin:0;font-size:17px;}.live .bar1 #gd{order:-3;}.live .bar1 #logout{order:-2;}.live .bar1 .sp{order:-1;flex:0 0 100%;margin-top:-6px;}.live .bar1 button,.live .bar1 select{padding:0 9px;font-size:14px;}.seg{flex:1;}.live .bar1 .seg button{flex:1;padding:0 6px;}html.live main{padding:10px 12px 18px;}.foot{padding:0 12px 16px;}.note{padding:8px 12px;}.live .bar1 select{width:88px;}}
+@media (max-width:480px){.live .bar1 .nm{font-size:15.5px;}.nm small{margin-left:5px;font-size:12px;padding:1px 6px;}.live .bar1 button,.live .bar1 select{padding:0 6px;font-size:13.5px;}.live .bar1 .seg button{padding:0 2px;font-size:13px;}.live .bar1 select{width:56px;}#toTop span{display:none;}.live .bar1 #toTop,.live .bar1 #gd{min-width:36px;}}
+@media print{.bar1 button,.bar1 label,.note{display:none!important;}}

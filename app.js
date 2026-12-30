@@ -1,21 +1,22 @@
-// 社内ステータスの枠（status-web-0.1.1）: ログインして、窓口が返した「その人が見てよい画面」だけを動かす。
+// 未来のポータル（テスト）の枠（status-web-0.3.0）: ログインして、窓口が返した「その人が見てよい画面」だけを動かす。
 //   ここ（公開される分）には、画面の名前・中身・数を書かない。どの画面を返すかは、窓口が毎回決める。
 //   アドレスの ?v=（開きたい画面）と ?as=（見え方を試す・管理者だけ）は、だれでも打ち替えられる値。そのまま窓口に渡すだけで、ここでは信じない。
 //   窓口が返す画面の台本は、決まった1つのアドレスの窓口が作った物だけ。blob の台本として動かす（文書の中に字で差し込まない）。
 //   返った中身は端末に残さない（残すのは7日の札だけ）。字は textContent で出す。
 (function () {
   'use strict';
-  var BUILD = 'status-web-0.1.1';
+  var BUILD = 'status-web-0.3.0';
   var CFG = window.APP_CONFIG || {}, L = window.StatusLogin;
-  var SESSION_KEY = 'status-session-v1', WANT_KEY = 'status-want-v1';
+  var SESSION_KEY = 'status-session-v1', WANT_KEY = 'status-want-v1', DEPTH_KEY = 'status-depth-v1';
   var $ = function (id) { return document.getElementById(id); };
   var session = '', clientId = '', bee = null, waiting = '', dom = false, tries = 0;
+  var depth = 0; try { depth = Number(sessionStorage.getItem(DEPTH_KEY)) || 0; sessionStorage.removeItem(DEPTH_KEY); } catch (_) { depth = 0; } // ほかの画面から来たときの歩数（「ひとつ前に戻る」を押せるようにする）
   var guide = new URLSearchParams(location.search).get('guide') === '1';
   var PERF = window.__status = { build: BUILD, api: '', screens: '', calls: [], openMs: null };
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   function word(s) { return /^[a-z]{1,8}$/.test(s || '') ? s : ''; }
-  function want() { var p = new URLSearchParams(location.search); return { v: word(p.get('v')), as: word(p.get('as')) }; }
+  function want() { var p = new URLSearchParams(location.search); return { v: word(p.get('v')), as: word(p.get('as')), f: 3 }; } // f＝この枠の形（3＝上半分とカードを出せる）
   function addr(v, as) { var q = []; if (word(v)) q.push('v=' + v); if (word(as)) q.push('as=' + as); return location.pathname + (q.length ? '?' + q.join('&') : ''); }
 
   // ---------------- 窓口 ----------------
@@ -37,23 +38,30 @@
   }
 
   // ---------------- 待ち・ログインの札 ----------------
-  /** 画面の中身がまだ無い間は、上の帯の移動の釦と左の一覧を出さない */
+  /** 画面の中身がまだ無い間は、上の帯の移動の釦と切り替えを出さない */
   function gate(on) {
     document.documentElement.classList.toggle('gated', on);
     if (bee) { bee.end(); bee = null; } waiting = '';
     $('gate').textContent = ''; $('gate').hidden = !on;
-    [$('toTop'), $('gd'), $('back'), document.querySelector('.bar1 .menu')].forEach(function (b) { b.hidden = on; });
+    [$('toTop'), $('gd'), $('back'), $('seg')].forEach(function (b) { b.hidden = on; });
   }
   function wait(text) {
     gate(true); waiting = text;
     if (window.Mitsubachi) bee = Mitsubachi.wait($('gate'), { text: text });
     else if (dom) $('gate').appendChild(el('p', '', text));
   }
+  /** 止まったときの札。絵の部品がまだ来ていなくても、「もう一度」の釦は必ず出す */
+  function halt(title, text) {
+    gate(true);
+    if (window.Mitsubachi) return Mitsubachi.error($('gate'), { title: title, text: text, retryLabel: 'もう一度', onRetry: load });
+    var c = el('div', 'lcard'), b = el('button', 'go', 'もう一度'); b.type = 'button'; b.onclick = load;
+    c.appendChild(el('h1', '', title)); c.appendChild(el('p', '', text)); c.appendChild(b); $('gate').appendChild(c);
+  }
   document.addEventListener('DOMContentLoaded', function () { dom = true; if (waiting) wait(waiting); }); // 待ちの部品は、窓口を呼んだ後に来る。来てから絵を出す
   function forget() { session = ''; try { localStorage.removeItem(SESSION_KEY); } catch (_) { /* 無くてよい */ } }
   function showLogin(msg) {
-    gate(true); $('who').textContent = ''; $('asInfo').textContent = ''; $('logout').hidden = true; $('asBox').hidden = true; $('asSel').replaceChildren();
-    var c = el('section', 'lcard'); c.appendChild(el('h1', '', '社内ステータス')); c.appendChild(el('p', '', '会社の Google のアカウントでログインします。'));
+    gate(true); band(); $('who').textContent = ''; $('asInfo').textContent = ''; $('logout').hidden = true; $('asBox').hidden = true; $('asSel').replaceChildren();
+    var c = el('section', 'lcard'); c.appendChild(el('h1', '', 'Aコープ業務ポータル（テスト）')); c.appendChild(el('p', '', '会社の Google のアカウントでログインします。'));
     var err = el('p', 'err', msg || ''); err.id = 'loginErr'; err.setAttribute('role', 'alert');
     if (CFG.dev && Array.isArray(CFG.devAccounts)) {
       var d = el('div', 'dev2'); CFG.devAccounts.forEach(function (a) { var b = el('button', 'go', a.label); b.type = 'button'; b.dataset.acc = a.key; b.onclick = function () { start(a.token); }; d.appendChild(b); }); c.appendChild(d);
@@ -120,14 +128,12 @@
     catch (e) {
       if (e.code === 'SESSION' || e.code === 'DENIED') { forget(); return showLogin(e.message); }
       if (e.code === 'NET' && tries < 2) { tries++; wait('もう一度つないでいます…'); setTimeout(load, 3000); return; }
-      tries = 0; gate(true);
-      if (window.Mitsubachi) Mitsubachi.error($('gate'), { title: '開けませんでした', text: e.message, retryLabel: 'もう一度', onRetry: load });
-      else showLogin(e.message);
+      tries = 0; halt('開けませんでした', e.message);
     }
   }
 
   // ---------------- 新しい版（GitHub Pages は、前の画面を最大10分覚えさせる。ver.js を毎回ちがうアドレスで読んで比べる） ----------------
-  var touched = false, back = false; // 何か押した後・ログインの戻りの直後は、勝手に読み直さない
+  var touched = false, back = false, leaving = false; // 何か押した後・ログインの戻りの直後は、勝手に読み直さない
   ['pointerdown', 'keydown'].forEach(function (k) { window.addEventListener(k, function () { touched = true; }, { capture: true, once: true }); });
   function verCheck() { var s = el('script'); s.src = 'ver.js?t=' + Date.now(); s.onload = s.onerror = function () { s.remove(); }; document.head.appendChild(s); }
   window.__statusVer = function (v) {
@@ -137,20 +143,25 @@
     note('新しい版があります。', '読み直す', function () { location.reload(); });
   };
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') verCheck(); });
-  window.addEventListener('pageshow', function (e) { if (e.persisted) verCheck(); });
+  window.addEventListener('pageshow', function (e) { if (!e.persisted) return; if (leaving) location.reload(); else verCheck(); }); // ほかの画面へ行った後に「戻る」で前の姿のまま出てきたら、待ちの札が残るので開き直す
   setInterval(verCheck, 20 * 60 * 1000);
   function note(text, label, fn) { $('noteT').textContent = text; $('noteX').textContent = label; $('noteX').onclick = fn; $('note').hidden = false; }
 
   // ---------------- 窓口が返した画面を動かす ----------------
+  /** いちばん下の行の字。字は窓口が決める */
+  function band(b) { $('bandT').textContent = (b && b.text) || ''; }
   function show(d) {
     PERF.screens = String(d.build || '').slice(0, 40);
-    var css = el('style'); css.textContent = String(d.css); document.head.appendChild(css);
     gate(false);
+    band(d.band);
     var as = d.me.as || '';
     $('who').textContent = d.me.email + '（' + d.me.roleLabel + '）'; $('logout').hidden = false;
     if (d.notice) note(d.notice, '閉じる', function () { $('note').hidden = true; });
     if (d.me.po) { $('asBox').hidden = false; $('asSel').replaceChildren.apply($('asSel'), d.me.po.list.map(function (o) { return new Option(o[1], o[0], false, o[0] === as); })); $('asInfo').textContent = d.me.po.info; } // 選ぶ物の字も窓口から（枠には書かない）
-    window.StatusHost = Object.freeze({ view: d.view, addr: function (v) { return addr(v, as); }, ver: [BUILD, PERF.api, PERF.screens].join('・') });
+    if (d.closed) { gate(true); var c = el('section', 'lcard'); c.appendChild(el('h1', '', d.closed.title)); c.appendChild(el('p', '', d.closed.text)); $('gate').appendChild(c); PERF.openMs = Math.round(performance.now()); return; } // まだ開けない人: 台本も数もカードも届いていない
+    var css = el('style'); css.textContent = String(d.css); document.head.appendChild(css);
+    // away＝いま持っていない数がある画面の名前。そこへ行くときは、窓口から取り直す
+    window.StatusHost = Object.freeze({ cards: d.cards, nums: d.nums, below: d.below, ask: function (k) { return call('getNums', { k: k, as: as }).then(function (r) { return r.parts; }, function (e) { if (e.code === 'SESSION' || e.code === 'DENIED') { forget(); showLogin(e.message); } throw e; }); }, view: d.view, away: d.away || [], addr: function (v) { return addr(v, as); }, depth: depth, open: function (v, n) { leaving = true; try { sessionStorage.setItem(DEPTH_KEY, String(n || 0)); } catch (_) { /* 無くてよい */ } wait('画面を開いています…'); location.assign(addr(v, as)); }, ver: [BUILD, PERF.api, PERF.screens].join('・') });
     var url = URL.createObjectURL(new Blob([String(d.js)], { type: 'text/javascript;charset=utf-8' })), s = el('script');
     s.onload = function () { URL.revokeObjectURL(url); PERF.openMs = Math.round(performance.now()); if (guide) { guide = false; $('gd').click(); } };
     s.onerror = function () { URL.revokeObjectURL(url); showLogin('画面を動かせませんでした。ブラウザを新しくしてから、もう一度開いてください。'); };
