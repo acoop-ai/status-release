@@ -1,11 +1,11 @@
-// 未来のポータル（テスト）の枠（status-web-0.3.0）: ログインして、窓口が返した「その人が見てよい画面」だけを動かす。
+// 未来のポータル（テスト）の枠（status-web-0.3.2）: ログインして、窓口が返した「その人が見てよい画面」だけを動かす。
 //   ここ（公開される分）には、画面の名前・中身・数を書かない。どの画面を返すかは、窓口が毎回決める。
 //   アドレスの ?v=（開きたい画面）と ?as=（見え方を試す・管理者だけ）は、だれでも打ち替えられる値。そのまま窓口に渡すだけで、ここでは信じない。
 //   窓口が返す画面の台本は、決まった1つのアドレスの窓口が作った物だけ。blob の台本として動かす（文書の中に字で差し込まない）。
 //   返った中身は端末に残さない（残すのは7日の札だけ）。字は textContent で出す。
 (function () {
   'use strict';
-  var BUILD = 'status-web-0.3.0';
+  var BUILD = 'status-web-0.3.2';
   var CFG = window.APP_CONFIG || {}, L = window.StatusLogin;
   var SESSION_KEY = 'status-session-v1', WANT_KEY = 'status-want-v1', DEPTH_KEY = 'status-depth-v1';
   var $ = function (id) { return document.getElementById(id); };
@@ -60,6 +60,7 @@
   document.addEventListener('DOMContentLoaded', function () { dom = true; if (waiting) wait(waiting); }); // 待ちの部品は、窓口を呼んだ後に来る。来てから絵を出す
   function forget() { session = ''; try { localStorage.removeItem(SESSION_KEY); } catch (_) { /* 無くてよい */ } }
   function showLogin(msg) {
+    window.scrollTo(0, 0); // 使っている途中で切れたとき、札が上に見えるように
     gate(true); band(); $('who').textContent = ''; $('asInfo').textContent = ''; $('logout').hidden = true; $('asBox').hidden = true; $('asSel').replaceChildren();
     var c = el('section', 'lcard'); c.appendChild(el('h1', '', 'Aコープ業務ポータル（テスト）')); c.appendChild(el('p', '', '会社の Google のアカウントでログインします。'));
     var err = el('p', 'err', msg || ''); err.id = 'loginErr'; err.setAttribute('role', 'alert');

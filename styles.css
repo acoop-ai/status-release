@@ -21,7 +21,7 @@ html.live .shell{display:block;max-width:none;} html.live main{padding:12px 48px
 .note{display:flex;align-items:center;gap:12px;padding:8px 48px;background:#fff;border-bottom:1px solid #dfe6ee;border-left:6px solid #d97706;font-size:16px;}
 .note button{border:1px solid #94a3b8;background:#fff;color:#334155;border-radius:8px;min-height:36px;padding:0 11px;font-size:14px;cursor:pointer;white-space:nowrap;}
 /* ログインの前: 中身が来るまで、画面の置き場は出さない */
-.gated .shell{display:none;}
+html.gated .shell,html.gated .tip,html.gated .pw{display:none!important;} /* 途中でログインが切れたときも、数字と「すること」を残さない */
 .gate{padding:24px 16px;min-height:calc(100vh - 110px);}
 .lcard{max-width:520px;margin:8vh auto 0;background:#fff;border:1px solid #dfe6ee;border-radius:14px;box-shadow:0 4px 14px rgba(11,61,117,.12);padding:28px 30px;}
 .lcard h1{font-size:22px;margin:0 0 6px;} .lcard p{margin:0 0 16px;}
